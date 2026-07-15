@@ -1,0 +1,92 @@
+CREATE DATABASE IF NOT EXISTS aambahar_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE aambahar_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  phone VARCHAR(20) DEFAULT NULL,
+  password VARCHAR(255) NOT NULL,
+  profile_image VARCHAR(255) DEFAULT NULL,
+  address TEXT DEFAULT NULL,
+  role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+  status ENUM('active','inactive','suspended') NOT NULL DEFAULT 'active',
+  remember_token VARCHAR(255) DEFAULT NULL,
+  email_verified_at TIMESTAMP NULL DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  description TEXT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  image VARCHAR(255) DEFAULT NULL,
+  category VARCHAR(100) NOT NULL,
+  status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  order_number VARCHAR(50) NOT NULL UNIQUE,
+  total_price DECIMAL(10,2) NOT NULL,
+  delivery_address TEXT NOT NULL,
+  payment_method VARCHAR(50) NOT NULL,
+  order_status ENUM('pending','processing','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  rating INT NOT NULL,
+  review TEXT NOT NULL,
+  approved TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  phone VARCHAR(20) DEFAULT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  site_name VARCHAR(150) NOT NULL,
+  site_email VARCHAR(150) NOT NULL,
+  whatsapp VARCHAR(50) DEFAULT NULL,
+  delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 60.00,
+  maintenance_mode TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO site_settings (site_name, site_email, whatsapp, delivery_fee, maintenance_mode)
+VALUES ('Aam Bahar', 'hello@aambahar.com', '+8801700000000', 60.00, 0)
+ON DUPLICATE KEY UPDATE id=id;
+
+INSERT INTO users (full_name, email, phone, password, role, status)
+VALUES ('Administrator', 'admin@aambahar.com', '+8801700000000', '$2y$10$5.mWgqQRPMS9YQmSxKuZieh8q5K3VY3jv3.DCpoP6Y5.gN2f77iy6', 'admin', 'active')
+ON DUPLICATE KEY UPDATE email=email;
