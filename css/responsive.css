@@ -418,6 +418,15 @@
     flex-direction: column;
     gap: 8px;
   }
+
+  .google-review-card {
+    width: 260px;
+    padding: 16px;
+  }
+
+  .google-marquee-track {
+    animation-duration: 30s;
+  }
 }
 
 /* === ULTRA SMALL (max-width: 360px) === */
